@@ -9,9 +9,12 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
-      - run: unzip '*.zip'
-      - run: gradle -p AimbotPanel assembleDebug
+      - run: |
+          unzip -o '*.zip'
+          find . -type f -not -path './.git/*'
+          F=$(find . -name 'settings.gradle*' | head -n 1)
+          gradle -p "$(dirname "$F")" assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: AimbotPanel-apk
-          path: AimbotPanel/app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app-debug.apk'
