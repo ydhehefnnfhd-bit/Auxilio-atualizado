@@ -1,21 +1,33 @@
 name: Gerar APK
-on: [push, workflow_dispatch]
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
+        with:
+          distribution: temurin
+          java-version: 17
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
+        with:
+          gradle-version: "8.9"
+
       - run: |
           unzip -o '*.zip'
-          sed -i 's/INJETAR DEMO/INJETAR/g' $(find . -name MainActivity.kt)
-    
-          find . -type f -not -path './.git/*'
+          grep -RIl "INJETAR DEMO" . --exclude-dir=.git | while read -r file; do
+            sed -i 's/INJETAR DEMO/INJETAR/g' "$file"
+          done
           F=$(find . -name 'settings.gradle*' | head -n 1)
           gradle -p "$(dirname "$F")" assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: AimbotPanel-apk
