@@ -11,6 +11,8 @@ jobs:
         with: { gradle-version: "8.9" }
       - run: |
           unzip -o '*.zip'
+          sed -i 's/INJETAR DEMO/INJETAR/g' $(find . -name MainActivity.kt)
+    
           find . -type f -not -path './.git/*'
           F=$(find . -name 'settings.gradle*' | head -n 1)
           gradle -p "$(dirname "$F")" assembleDebug
